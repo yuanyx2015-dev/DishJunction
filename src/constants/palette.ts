@@ -9,6 +9,7 @@ export type PaletteSet = {
   herb: string;
   line: string;
   soft: string;
+  missing: string;
 };
 
 export const Palette: { light: PaletteSet; dark: PaletteSet } = {
@@ -23,6 +24,7 @@ export const Palette: { light: PaletteSet; dark: PaletteSet } = {
     herb: '#1F8A4C',
     line: '#F0E2D6',
     soft: '#FFF1E4',
+    missing: '#D1006A',
   },
   dark: {
     background: '#1B1224',
@@ -35,6 +37,7 @@ export const Palette: { light: PaletteSet; dark: PaletteSet } = {
     herb: '#7DDEA6',
     line: '#413452',
     soft: '#342843',
+    missing: '#FF4D9A',
   },
 };
 

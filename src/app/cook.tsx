@@ -3,12 +3,13 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { BackBar } from '@/components/back-bar';
 import { DishChip } from '@/components/dish-chip';
+import { MissingAmountMark } from '@/components/missing-amount-mark';
 import { Screen } from '@/components/screen';
 import { SectionHeading } from '@/components/section-heading';
 import { dishColor } from '@/constants/palette';
 import { useKitchen } from '@/context/kitchen-context';
 import { usePalette } from '@/hooks/use-palette';
-import { buildCookPlan, formatClock } from '@/lib/plan';
+import { buildCookPlan, formatClock, hasMeasurement } from '@/lib/plan';
 
 export default function CookScreen() {
   const palette = usePalette();
@@ -50,7 +51,10 @@ export default function CookScreen() {
               return (
                 <View key={`${ingredient.label}-${index}`} style={[styles.card, { backgroundColor: palette.card, borderColor: palette.line }]}>
                   <View style={styles.cardTop}>
-                    <Text style={[styles.item, { color: palette.text }]}>{ingredient.label}</Text>
+                    <View style={styles.labelRow}>
+                      <Text style={[styles.item, { color: palette.text }]}>{ingredient.label}</Text>
+                      {hasMeasurement(ingredient.label) ? null : <MissingAmountMark />}
+                    </View>
                     {shared ? <Text style={[styles.once, { color: palette.herb }]}>Once</Text> : null}
                   </View>
                   <View style={styles.chips}>
@@ -139,6 +143,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: 8,
+  },
+  labelRow: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'flex-start',
     gap: 8,
   },
   item: {

@@ -3,12 +3,13 @@ import { Alert, StyleSheet, Text, View } from 'react-native';
 
 import { BackBar } from '@/components/back-bar';
 import { Button } from '@/components/button';
+import { MissingAmountMark } from '@/components/missing-amount-mark';
 import { Screen } from '@/components/screen';
 import { SectionHeading } from '@/components/section-heading';
 import { useKitchen } from '@/context/kitchen-context';
 import { usePalette } from '@/hooks/use-palette';
 import { open } from '@/lib/nav';
-import { formatClock } from '@/lib/plan';
+import { formatClock, hasMeasurement } from '@/lib/plan';
 
 export default function RecipeDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -59,9 +60,10 @@ export default function RecipeDetailScreen() {
           <Text style={{ color: palette.muted }}>No ingredients yet.</Text>
         ) : (
           recipe.ingredients.map((ingredient) => (
-            <Text key={ingredient.id} style={[styles.item, { color: palette.text }]}>
-              {ingredient.text}
-            </Text>
+            <View key={ingredient.id} style={styles.ingredientRow}>
+              <Text style={[styles.item, styles.ingredientText, { color: palette.text }]}>{ingredient.text}</Text>
+              {hasMeasurement(ingredient.text) ? null : <MissingAmountMark />}
+            </View>
           ))
         )}
       </View>
@@ -95,6 +97,14 @@ export default function RecipeDetailScreen() {
 const styles = StyleSheet.create({
   list: {
     gap: 8,
+  },
+  ingredientRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 8,
+  },
+  ingredientText: {
+    flex: 1,
   },
   item: {
     fontSize: 16,

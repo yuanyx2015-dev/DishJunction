@@ -218,6 +218,18 @@ function durationMinutes(step: Step): number {
   return step.kind === 'wait' ? 10 : 3;
 }
 
+export function hasMeasurement(text: string): boolean {
+  const cleaned = text.replace(/^[-*•–]\s*/, '').trim();
+  if (!cleaned) {
+    return true;
+  }
+  const match = cleaned.match(INGREDIENT_LINE);
+  if (!match) {
+    return false;
+  }
+  return parseQuantity(match[1]) != null;
+}
+
 function parseIngredient(text: string): { qty: number | null; unit: string | null; name: string; nameKey: string } {
   const cleaned = text.replace(/^[-*•–]\s*/, '').trim();
   const match = cleaned.match(INGREDIENT_LINE);

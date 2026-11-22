@@ -132,7 +132,7 @@ export default function RecipeFormScreen() {
       ) : null}
 
       <SectionHeading detail="One item on each line." title="Ingredients" />
-      <LineEditor addLabel="Add ingredient" lines={ingredients} onChange={setIngredients} placeholder="2 carrots" />
+      <LineEditor addLabel="Add ingredient" lines={ingredients} markMissingAmount onChange={setIngredients} placeholder="2 carrots" />
 
       <SectionHeading detail="One action on each line. Include minutes when you know them." title="Steps" />
       <LineEditor addLabel="Add step" lines={steps} onChange={setSteps} placeholder="Simmer for 25 minutes" />

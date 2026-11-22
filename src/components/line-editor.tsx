@@ -1,15 +1,18 @@
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
+import { MissingAmountMark } from '@/components/missing-amount-mark';
 import { usePalette } from '@/hooks/use-palette';
+import { hasMeasurement } from '@/lib/plan';
 
 type LineEditorProps = {
   lines: string[];
   onChange: (lines: string[]) => void;
   placeholder: string;
   addLabel: string;
+  markMissingAmount?: boolean;
 };
 
-export function LineEditor({ lines, onChange, placeholder, addLabel }: LineEditorProps) {
+export function LineEditor({ lines, onChange, placeholder, addLabel, markMissingAmount = false }: LineEditorProps) {
   const palette = usePalette();
   const shown = lines.length > 0 ? lines : [''];
 
@@ -28,14 +31,17 @@ export function LineEditor({ lines, onChange, placeholder, addLabel }: LineEdito
     <View style={styles.list}>
       {shown.map((line, index) => (
         <View key={`${index}-${shown.length}`} style={[styles.row, { backgroundColor: palette.card, borderColor: palette.line }]}>
-          <TextInput
-            multiline
-            onChangeText={(value) => update(index, value)}
-            placeholder={placeholder}
-            placeholderTextColor={palette.muted}
-            style={[styles.input, { color: palette.text }]}
-            value={line}
-          />
+          <View style={styles.inputRow}>
+            <TextInput
+              multiline
+              onChangeText={(value) => update(index, value)}
+              placeholder={placeholder}
+              placeholderTextColor={palette.muted}
+              style={[styles.input, { color: palette.text }]}
+              value={line}
+            />
+            {markMissingAmount && line.trim() && !hasMeasurement(line) ? <MissingAmountMark /> : null}
+          </View>
           <Pressable accessibilityRole="button" hitSlop={8} onPress={() => remove(index)}>
             <Text style={[styles.remove, { color: palette.muted }]}>Remove</Text>
           </Pressable>
@@ -59,7 +65,13 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     gap: 4,
   },
+  inputRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 8,
+  },
   input: {
+    flex: 1,
     fontSize: 16,
     lineHeight: 22,
     minHeight: 28,
