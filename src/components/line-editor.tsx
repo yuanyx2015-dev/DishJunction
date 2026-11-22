@@ -1,0 +1,80 @@
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+
+import { usePalette } from '@/hooks/use-palette';
+
+type LineEditorProps = {
+  lines: string[];
+  onChange: (lines: string[]) => void;
+  placeholder: string;
+  addLabel: string;
+};
+
+export function LineEditor({ lines, onChange, placeholder, addLabel }: LineEditorProps) {
+  const palette = usePalette();
+  const shown = lines.length > 0 ? lines : [''];
+
+  function update(index: number, value: string) {
+    const next = [...shown];
+    next[index] = value;
+    onChange(next);
+  }
+
+  function remove(index: number) {
+    const next = shown.filter((_, itemIndex) => itemIndex !== index);
+    onChange(next.length > 0 ? next : ['']);
+  }
+
+  return (
+    <View style={styles.list}>
+      {shown.map((line, index) => (
+        <View key={`${index}-${shown.length}`} style={[styles.row, { backgroundColor: palette.card, borderColor: palette.line }]}>
+          <TextInput
+            multiline
+            onChangeText={(value) => update(index, value)}
+            placeholder={placeholder}
+            placeholderTextColor={palette.muted}
+            style={[styles.input, { color: palette.text }]}
+            value={line}
+          />
+          <Pressable accessibilityRole="button" hitSlop={8} onPress={() => remove(index)}>
+            <Text style={[styles.remove, { color: palette.muted }]}>Remove</Text>
+          </Pressable>
+        </View>
+      ))}
+      <Pressable accessibilityRole="button" onPress={() => onChange([...shown, ''])} style={styles.add}>
+        <Text style={[styles.addLabel, { color: palette.accent }]}>{addLabel}</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  list: {
+    gap: 8,
+  },
+  row: {
+    borderRadius: 16,
+    borderWidth: 1.5,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    gap: 4,
+  },
+  input: {
+    fontSize: 16,
+    lineHeight: 22,
+    minHeight: 28,
+    padding: 0,
+  },
+  remove: {
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  add: {
+    alignSelf: 'flex-start',
+    paddingVertical: 4,
+  },
+  addLabel: {
+    fontSize: 15,
+    fontWeight: '800',
+  },
+});
