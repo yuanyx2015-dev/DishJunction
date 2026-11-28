@@ -1,6 +1,6 @@
-import { extractTextFromImage, isSupported } from 'expo-text-extractor';
 import * as ImagePicker from 'expo-image-picker';
 import { router, useLocalSearchParams } from 'expo-router';
+import { isSupported } from 'expo-text-extractor';
 import { useEffect, useState } from 'react';
 import { Alert, StyleSheet, Text, TextInput, View } from 'react-native';
 
@@ -13,6 +13,7 @@ import { useKitchen } from '@/context/kitchen-context';
 import { usePalette } from '@/hooks/use-palette';
 import { replace } from '@/lib/nav';
 import { parseRecipeText } from '@/lib/parse-recipe';
+import { textFromClipboardImage, textFromImageUri } from '@/lib/read-recipe-image';
 
 export default function RecipeFormScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
@@ -54,31 +55,57 @@ export default function RecipeFormScreen() {
     applyText(sourceText);
   }
 
-  async function choosePhoto() {
-    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!permission.granted) {
-      Alert.alert('Photos are off', 'Allow photo access so a recipe picture can be read on this phone.');
+  async function usePictureText(text: string | null, emptyMessage: string) {
+    if (!text) {
+      Alert.alert('No text found', emptyMessage);
       return;
     }
+    setSourceText(text);
+    applyText(text);
+  }
+
+  async function choosePhoto() {
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ['images'],
       quality: 1,
+      allowsMultipleSelection: true,
+      selectionLimit: 0,
+      presentationStyle: ImagePicker.UIImagePickerPresentationStyle.FULL_SCREEN,
     });
-    if (result.canceled || !result.assets[0]) {
+    if (result.canceled || result.assets.length === 0) {
       return;
     }
     setReading(true);
     try {
-      const lines = await extractTextFromImage(result.assets[0].uri);
-      const text = lines.map((line) => line.trim()).filter(Boolean).join('\n');
-      if (!text) {
-        Alert.alert('No text found', 'Try a clearer photo, or paste the recipe instead.');
+      const parts: string[] = [];
+      for (const asset of result.assets) {
+        const text = await textFromImageUri(asset.uri);
+        if (text) {
+          parts.push(text);
+        }
+      }
+      await usePictureText(parts.join('\n\n') || null, 'Try a clearer photo, or paste the words instead.');
+    } catch {
+      Alert.alert('Could not read that photo', 'Paste the recipe as words instead.');
+    } finally {
+      setReading(false);
+    }
+  }
+
+  async function pasteScreenshot() {
+    setReading(true);
+    try {
+      const text = await textFromClipboardImage();
+      if (text === null) {
+        Alert.alert(
+          'No picture to paste',
+          'Copy a picture first, then tap this again. If the phone asks to paste, allow it.',
+        );
         return;
       }
-      setSourceText(text);
-      applyText(text);
+      await usePictureText(text, 'That picture has no readable text. Paste the recipe as words instead.');
     } catch {
-      Alert.alert('Could not read that photo', 'Paste the recipe instead.');
+      Alert.alert('Could not read that picture', 'Paste the recipe as words instead.');
     } finally {
       setReading(false);
     }
@@ -100,7 +127,7 @@ export default function RecipeFormScreen() {
       <BackBar onBack={() => router.back()} title={id ? 'Edit recipe' : 'New recipe'} />
 
       <SectionHeading
-        detail="Paste the words, or choose a photo. A photo is read on this phone and turned into text."
+        detail="Paste the words, choose a photo, or paste a copied picture. A picture is read on this phone and turned into text."
         title="Bring it in"
       />
       <TextInput
@@ -114,7 +141,10 @@ export default function RecipeFormScreen() {
       />
       <Button label="Sort into a recipe" onPress={sortSource} variant="secondary" />
       {isSupported ? (
-        <Button disabled={reading} label={reading ? 'Reading photo…' : 'Choose a photo'} onPress={choosePhoto} variant="secondary" />
+        <View style={styles.photoActions}>
+          <Button disabled={reading} label={reading ? 'Reading picture…' : 'Choose a photo'} onPress={choosePhoto} variant="secondary" />
+          <Button disabled={reading} label="Paste a screenshot" onPress={pasteScreenshot} variant="secondary" />
+        </View>
       ) : null}
 
       <SectionHeading title="Title" />
@@ -145,6 +175,9 @@ export default function RecipeFormScreen() {
 }
 
 const styles = StyleSheet.create({
+  photoActions: {
+    gap: 10,
+  },
   source: {
     minHeight: 150,
     borderRadius: 18,
