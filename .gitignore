@@ -30,8 +30,15 @@ yarn-error.*
 .DS_Store
 *.pem
 
-# local env files
+# local env files and secrets
+.env
+.env.*
+!.env.example
 .env*.local
+
+# Your working files (screenshots, notes, draft logos, local keys).
+# Git never uploads this folder. Do not force-add it.
+/personal/
 
 # typescript
 *.tsbuildinfo
