@@ -9,7 +9,7 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon",
-      "bundleIdentifier": "com.yuanyx2015.DishJunction"
+      "bundleIdentifier": "com.ziyouyuan.dishjunction"
     },
     "android": {
       "adaptiveIcon": {
