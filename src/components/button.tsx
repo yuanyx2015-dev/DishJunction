@@ -10,22 +10,52 @@ type ButtonProps = {
 };
 
 export function Button({ label, onPress, variant = 'primary', disabled = false }: ButtonProps) {
-  const palette = usePalette();
-  const background =
-    variant === 'primary' ? palette.accent : variant === 'danger' ? palette.soft : palette.card;
-  const color = variant === 'primary' ? palette.accentText : variant === 'danger' ? palette.accent : palette.text;
-  const border = variant === 'primary' ? palette.accent : palette.line;
+  const colors = usePalette();
 
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.button,
-        { backgroundColor: background, borderColor: border, opacity: disabled ? 0.45 : pressed ? 0.82 : 1 },
-      ]}>
-      <Text style={[styles.label, { color }]}>{label}</Text>
+      style={({ pressed }) => {
+        const down = pressed && !disabled;
+        if (disabled) {
+          return [styles.button, { backgroundColor: colors.buttonDisabled, borderColor: colors.buttonDisabled }];
+        }
+        if (variant === 'primary') {
+          const fill = down ? colors.buttonPressed : colors.button;
+          return [styles.button, { backgroundColor: fill, borderColor: fill }];
+        }
+        if (variant === 'danger') {
+          return [
+            styles.button,
+            {
+              backgroundColor: down ? colors.buttonPressed : colors.card,
+              borderColor: down ? colors.buttonPressed : colors.error,
+            },
+          ];
+        }
+        return [
+          styles.button,
+          {
+            backgroundColor: down ? colors.buttonPressed : colors.card,
+            borderColor: down ? colors.buttonPressed : colors.line,
+          },
+        ];
+      }}>
+      {({ pressed }) => {
+        const down = pressed && !disabled;
+        let color = colors.title;
+        if (disabled) {
+          color = colors.fieldHint;
+        } else if (variant === 'primary' || down) {
+          color = colors.background;
+        } else if (variant === 'danger') {
+          color = colors.error;
+        }
+        return <Text style={[styles.label, { color }]}>{label}</Text>;
+      }}
     </Pressable>
   );
 }

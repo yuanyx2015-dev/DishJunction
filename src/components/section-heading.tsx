@@ -3,11 +3,11 @@ import { StyleSheet, Text, View } from 'react-native';
 import { usePalette } from '@/hooks/use-palette';
 
 export function SectionHeading({ title, detail }: { title: string; detail?: string }) {
-  const palette = usePalette();
+  const colors = usePalette();
   return (
     <View style={styles.row}>
-      <Text style={[styles.title, { color: palette.text }]}>{title}</Text>
-      {detail ? <Text style={[styles.detail, { color: palette.muted }]}>{detail}</Text> : null}
+      <Text style={[styles.title, { color: colors.heading }]}>{title}</Text>
+      {detail ? <Text style={[styles.detail, { color: colors.body }]}>{detail}</Text> : null}
     </View>
   );
 }

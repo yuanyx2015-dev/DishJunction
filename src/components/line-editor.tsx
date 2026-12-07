@@ -13,7 +13,7 @@ type LineEditorProps = {
 };
 
 export function LineEditor({ lines, onChange, placeholder, addLabel, markMissingAmount = false }: LineEditorProps) {
-  const palette = usePalette();
+  const colors = usePalette();
   const shown = lines.length > 0 ? lines : [''];
 
   function update(index: number, value: string) {
@@ -30,25 +30,25 @@ export function LineEditor({ lines, onChange, placeholder, addLabel, markMissing
   return (
     <View style={styles.list}>
       {shown.map((line, index) => (
-        <View key={`${index}-${shown.length}`} style={[styles.row, { backgroundColor: palette.card, borderColor: palette.line }]}>
+        <View key={`${index}-${shown.length}`} style={[styles.row, { backgroundColor: colors.card, borderColor: colors.line }]}>
           <View style={styles.inputRow}>
             <TextInput
               multiline
               onChangeText={(value) => update(index, value)}
               placeholder={placeholder}
-              placeholderTextColor={palette.muted}
-              style={[styles.input, { color: palette.text }]}
+              placeholderTextColor={colors.fieldHint}
+              style={[styles.input, { color: colors.fieldText }]}
               value={line}
             />
             {markMissingAmount && line.trim() && !hasMeasurement(line) ? <MissingAmountMark /> : null}
           </View>
           <Pressable accessibilityRole="button" hitSlop={8} onPress={() => remove(index)}>
-            <Text style={[styles.remove, { color: palette.muted }]}>Remove</Text>
+            <Text style={[styles.remove, { color: colors.fieldHint }]}>Remove</Text>
           </Pressable>
         </View>
       ))}
       <Pressable accessibilityRole="button" onPress={() => onChange([...shown, ''])} style={styles.add}>
-        <Text style={[styles.addLabel, { color: palette.accent }]}>{addLabel}</Text>
+        <Text style={[styles.addLabel, { color: colors.button }]}>{addLabel}</Text>
       </Pressable>
     </View>
   );

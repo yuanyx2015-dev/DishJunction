@@ -1,48 +1,43 @@
-export type PaletteSet = {
-  background: string;
-  card: string;
-  text: string;
-  muted: string;
-  accent: string;
-  accentText: string;
-  sun: string;
-  herb: string;
-  line: string;
-  soft: string;
-  missing: string;
-};
+import type { ThemeRoles } from '@/lib/types';
 
-export const Palette: { light: PaletteSet; dark: PaletteSet } = {
+export const ThemeDefaults: { light: ThemeRoles; dark: ThemeRoles } = {
   light: {
+    button: '#FF4D3A',
+    buttonPressed: '#241533',
+    buttonDisabled: '#6E6478',
+    heading: '#FF4D3A',
+    title: '#241533',
+    body: '#241533',
+    fieldText: '#241533',
+    fieldHint: '#6E6478',
     background: '#FFF6EE',
     card: '#FFFFFF',
-    text: '#241533',
-    muted: '#6E6478',
-    accent: '#FF4D3A',
-    accentText: '#FFFFFF',
-    sun: '#FFC53D',
-    herb: '#1F8A4C',
     line: '#F0E2D6',
-    soft: '#FFF1E4',
-    missing: '#D1006A',
+    error: '#D1006A',
   },
   dark: {
+    button: '#FF6B5A',
+    buttonPressed: '#FFF6EE',
+    buttonDisabled: '#CDBFD6',
+    heading: '#FF6B5A',
+    title: '#FFF6EE',
+    body: '#FFF6EE',
+    fieldText: '#FFF6EE',
+    fieldHint: '#CDBFD6',
     background: '#1B1224',
     card: '#2C2238',
-    text: '#FFF6EE',
-    muted: '#CDBFD6',
-    accent: '#FF6B5A',
-    accentText: '#1B1224',
-    sun: '#FFD56A',
-    herb: '#7DDEA6',
     line: '#413452',
-    soft: '#342843',
-    missing: '#FF4D9A',
+    error: '#FF4D9A',
   },
 };
 
-export const DishColors = ['#FF4D3A', '#1F8A4C', '#2F6FED', '#E59A12', '#B14AED', '#0E9AA7'] as const;
-
-export function dishColor(index: number): string {
-  return DishColors[index % DishColors.length];
+export function isLightColor(hex: string): boolean {
+  const value = hex.replace('#', '');
+  if (!/^[0-9A-Fa-f]{6}$/.test(value)) {
+    return true;
+  }
+  const red = parseInt(value.slice(0, 2), 16);
+  const green = parseInt(value.slice(2, 4), 16);
+  const blue = parseInt(value.slice(4, 6), 16);
+  return (red * 299 + green * 587 + blue * 114) / 1000 > 160;
 }

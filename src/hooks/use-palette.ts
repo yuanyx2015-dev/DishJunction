@@ -1,8 +1,6 @@
-import { useColorScheme } from 'react-native';
+import { useProfile } from '@/context/profile-context';
+import type { ThemeRoles } from '@/lib/types';
 
-import { Palette, type PaletteSet } from '@/constants/palette';
-
-export function usePalette(): PaletteSet {
-  const scheme = useColorScheme();
-  return scheme === 'dark' ? Palette.dark : Palette.light;
+export function usePalette(): ThemeRoles {
+  return useProfile().colors;
 }

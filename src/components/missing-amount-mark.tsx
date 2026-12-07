@@ -17,7 +17,7 @@ export function MissingAmountMark() {
   }));
 
   return (
-    <Animated.Text accessibilityLabel="No amount" style={[styles.mark, motion, { color: palette.missing }]}>
+    <Animated.Text accessibilityLabel="No amount" style={[styles.mark, motion, { color: palette.error }]}>
       !
     </Animated.Text>
   );

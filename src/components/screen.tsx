@@ -2,7 +2,6 @@ import { type ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView, type Edges } from 'react-native-safe-area-context';
 
-import { BottomTabInset } from '@/constants/theme';
 import { usePalette } from '@/hooks/use-palette';
 
 type ScreenProps = {
@@ -12,11 +11,11 @@ type ScreenProps = {
 };
 
 export function Screen({ children, scroll = false, tab = false }: ScreenProps) {
-  const palette = usePalette();
+  const colors = usePalette();
   const edges: Edges = tab ? ['top', 'left', 'right'] : ['top', 'left', 'right', 'bottom'];
   const body = scroll ? (
     <ScrollView
-      contentContainerStyle={[styles.content, tab && styles.tabContent]}
+      contentContainerStyle={[styles.content, tab && { paddingBottom: 120 }]}
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}>
       {children}
@@ -26,7 +25,7 @@ export function Screen({ children, scroll = false, tab = false }: ScreenProps) {
   );
 
   return (
-    <View style={[styles.fill, { backgroundColor: palette.background }]}>
+    <View style={[styles.fill, { backgroundColor: colors.background }]}>
       <SafeAreaView edges={edges} style={styles.fill}>
         {body}
       </SafeAreaView>
@@ -43,8 +42,5 @@ const styles = StyleSheet.create({
     paddingTop: 12,
     paddingBottom: 28,
     gap: 16,
-  },
-  tabContent: {
-    paddingBottom: BottomTabInset + 36,
   },
 });

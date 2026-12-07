@@ -8,13 +8,13 @@ type BackBarProps = {
 };
 
 export function BackBar({ title, onBack }: BackBarProps) {
-  const palette = usePalette();
+  const colors = usePalette();
   return (
     <View style={styles.row}>
       <Pressable accessibilityRole="button" hitSlop={8} onPress={onBack} style={styles.back}>
-        <Text style={[styles.backLabel, { color: palette.accent }]}>Back</Text>
+        <Text style={[styles.backLabel, { color: colors.button }]}>Back</Text>
       </Pressable>
-      <Text style={[styles.title, { color: palette.text }]}>{title}</Text>
+      <Text style={[styles.title, { color: colors.title }]}>{title}</Text>
     </View>
   );
 }

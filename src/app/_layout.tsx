@@ -2,23 +2,32 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { useColorScheme } from 'react-native';
 
+import { isLightColor } from '@/constants/palette';
 import { KitchenProvider } from '@/context/kitchen-context';
+import { ProfileProvider } from '@/context/profile-context';
+import { usePalette } from '@/hooks/use-palette';
 
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
-  const scheme = useColorScheme();
-
   useEffect(() => {
     SplashScreen.hideAsync().catch(() => undefined);
   }, []);
 
   return (
-    <KitchenProvider>
-      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-      <Stack screenOptions={{ headerShown: false }} />
-    </KitchenProvider>
+    <ProfileProvider>
+      <KitchenProvider>
+        <ThemedStatus />
+        <Stack screenOptions={{ headerShown: false }}>
+          <Stack.Screen name="hub" options={{ animation: 'fade' }} />
+        </Stack>
+      </KitchenProvider>
+    </ProfileProvider>
   );
+}
+
+function ThemedStatus() {
+  const colors = usePalette();
+  return <StatusBar style={isLightColor(colors.background) ? 'dark' : 'light'} />;
 }

@@ -1,4 +1,6 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { Image } from 'expo-image';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useCallback } from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 
 import { BackBar } from '@/components/back-bar';
@@ -13,23 +15,30 @@ import { formatClock, hasMeasurement } from '@/lib/plan';
 
 export default function RecipeDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const palette = usePalette();
+  const colors = usePalette();
   const kitchen = useKitchen();
-  const recipe = kitchen.recipes.find((item) => item.id === id);
+  const recipe = kitchen.getRecipe(id);
+  const { markUsed, deleteRecipe } = kitchen;
+
+  useFocusEffect(
+    useCallback(() => {
+      if (id) {
+        markUsed(id);
+      }
+    }, [id, markUsed]),
+  );
 
   if (!recipe) {
     return (
       <Screen>
         <BackBar onBack={() => router.back()} title="Recipe" />
-        <Text style={{ color: palette.muted }}>That recipe is no longer on the shelf.</Text>
+        <Text style={{ color: colors.body }}>That recipe is no longer on the shelf.</Text>
       </Screen>
     );
   }
 
-  const onTonight = kitchen.isTonight(recipe.id);
-
   function confirmDelete() {
-    Alert.alert(`Delete ${recipe?.title}?`, 'This removes the saved recipe. Tonight will drop it too.', [
+    Alert.alert(`Delete ${recipe?.title}?`, 'This removes the saved recipe.', [
       { text: 'Keep', style: 'cancel' },
       {
         text: 'Delete',
@@ -38,7 +47,7 @@ export default function RecipeDetailScreen() {
           if (!recipe) {
             return;
           }
-          kitchen.deleteRecipe(recipe.id);
+          deleteRecipe(recipe.id);
           router.back();
         },
       },
@@ -48,20 +57,18 @@ export default function RecipeDetailScreen() {
   return (
     <Screen scroll>
       <BackBar onBack={() => router.back()} title={recipe.title} />
-      <Button
-        label={onTonight ? 'Remove from tonight' : 'Add to tonight'}
-        onPress={() => kitchen.toggleTonight(recipe.id)}
-        variant={onTonight ? 'secondary' : 'primary'}
-      />
+      {recipe.photoUri ? (
+        <Image contentFit="cover" source={{ uri: recipe.photoUri }} style={[styles.photo, { backgroundColor: colors.card }]} />
+      ) : null}
 
       <SectionHeading title="Ingredients" />
       <View style={styles.list}>
         {recipe.ingredients.length === 0 ? (
-          <Text style={{ color: palette.muted }}>No ingredients yet.</Text>
+          <Text style={{ color: colors.body }}>No ingredients yet.</Text>
         ) : (
           recipe.ingredients.map((ingredient) => (
             <View key={ingredient.id} style={styles.ingredientRow}>
-              <Text style={[styles.item, styles.ingredientText, { color: palette.text }]}>{ingredient.text}</Text>
+              <Text style={[styles.item, styles.ingredientText, { color: colors.body }]}>{ingredient.text}</Text>
               {hasMeasurement(ingredient.text) ? null : <MissingAmountMark />}
             </View>
           ))
@@ -71,14 +78,14 @@ export default function RecipeDetailScreen() {
       <SectionHeading title="Steps" />
       <View style={styles.list}>
         {recipe.steps.length === 0 ? (
-          <Text style={{ color: palette.muted }}>No steps yet.</Text>
+          <Text style={{ color: colors.body }}>No steps yet.</Text>
         ) : (
           recipe.steps.map((step, index) => (
-            <View key={step.id} style={[styles.step, { backgroundColor: palette.card, borderColor: palette.line }]}>
-              <Text style={[styles.stepIndex, { color: palette.accent }]}>{index + 1}</Text>
+            <View key={step.id} style={[styles.step, { backgroundColor: colors.card, borderColor: colors.line }]}>
+              <Text style={[styles.stepIndex, { color: colors.heading }]}>{index + 1}</Text>
               <View style={styles.stepCopy}>
-                <Text style={[styles.item, { color: palette.text }]}>{step.text}</Text>
-                <Text style={[styles.meta, { color: palette.muted }]}>
+                <Text style={[styles.item, { color: colors.body }]}>{step.text}</Text>
+                <Text style={[styles.meta, { color: colors.fieldHint }]}>
                   {step.kind === 'wait' ? 'Waiting' : 'Hands on'}
                   {step.minutes != null ? ` · ${formatClock(step.minutes)}` : ''}
                 </Text>
@@ -95,6 +102,11 @@ export default function RecipeDetailScreen() {
 }
 
 const styles = StyleSheet.create({
+  photo: {
+    width: '100%',
+    height: 220,
+    borderRadius: 24,
+  },
   list: {
     gap: 8,
   },

@@ -1,4 +1,6 @@
-import type { Recipe, Step } from './types';
+import { createId } from './ids';
+import { analyzeStep } from './parse-recipe';
+import type { CombinedRecipe, Ingredient, IngredientWarning, Recipe, Step } from './types';
 
 export type PlannedIngredient = {
   label: string;
@@ -298,6 +300,115 @@ function pluralWord(word: string): string {
     return word;
   }
   return [`${first}s`, ...rest].join(' ');
+}
+
+export function buildCombinedRecipe(recipes: Recipe[]): CombinedRecipe {
+  const now = Date.now();
+  const title = recipes
+    .map((recipe) => recipe.title.trim())
+    .filter(Boolean)
+    .join(' + ');
+  return {
+    id: createId(),
+    title: title || 'Combined',
+    ingredients: mergeCombinedIngredients(recipes),
+    steps: scheduleSteps(recipes).steps.map((step) => ({
+      id: createId(),
+      text: step.text,
+      minutes: step.stated ? step.minutes : null,
+      kind: step.kind,
+      sourceTitle: step.recipeTitle,
+      warning: step.stated ? null : 'unknown-time',
+    })),
+    createdAt: now,
+    updatedAt: now,
+    starred: false,
+    lastUsedAt: now,
+    photoUri: null,
+    sourceIds: recipes.map((recipe) => recipe.id),
+  };
+}
+
+export function ingredientsFromLines(lines: string[]): Ingredient[] {
+  const cleaned = lines.map((line) => line.trim()).filter(Boolean);
+  const parsed = cleaned.map((text) => ({ text, ...parseIngredient(text) }));
+  const unitsByName = new Map<string, Set<string>>();
+  for (const item of parsed) {
+    const units = unitsByName.get(item.nameKey) ?? new Set<string>();
+    units.add(item.unit ?? '');
+    unitsByName.set(item.nameKey, units);
+  }
+  return parsed.map((item) => {
+    const mismatch = (unitsByName.get(item.nameKey)?.size ?? 0) > 1;
+    let warning: IngredientWarning | null = null;
+    if (mismatch) {
+      warning = 'unit-mismatch';
+    } else if (item.qty == null) {
+      warning = 'missing-amount';
+    }
+    return { id: createId(), text: item.text, warning };
+  });
+}
+
+export function stepsFromLines(lines: { text: string; sourceTitle: string | null }[]): Step[] {
+  return lines
+    .map((line) => ({ text: line.text.trim(), sourceTitle: line.sourceTitle }))
+    .filter((line) => line.text.length > 0)
+    .map((line) => {
+      const analyzed = analyzeStep(line.text);
+      return {
+        id: createId(),
+        ...analyzed,
+        sourceTitle: line.sourceTitle,
+        warning: analyzed.minutes == null ? 'unknown-time' : null,
+      };
+    });
+}
+
+function mergeCombinedIngredients(recipes: Recipe[]): Ingredient[] {
+  const parsed = recipes.flatMap((recipe) =>
+    recipe.ingredients.map((ingredient) => parseIngredient(ingredient.text)).filter((item) => item.name.length > 0),
+  );
+  const byName = new Map<string, ReturnType<typeof parseIngredient>[]>();
+  for (const item of parsed) {
+    const group = byName.get(item.nameKey) ?? [];
+    group.push(item);
+    byName.set(item.nameKey, group);
+  }
+
+  const result: Ingredient[] = [];
+  for (const group of byName.values()) {
+    const units = new Set(group.map((item) => item.unit ?? ''));
+    const mismatch = units.size > 1;
+    const byUnit = new Map<string, typeof group>();
+    for (const item of group) {
+      const key = item.unit ?? '';
+      const unitGroup = byUnit.get(key) ?? [];
+      unitGroup.push(item);
+      byUnit.set(key, unitGroup);
+    }
+    for (const unitGroup of byUnit.values()) {
+      const measured = unitGroup.filter((item) => item.qty != null);
+      const missing = unitGroup.filter((item) => item.qty == null);
+      if (measured.length > 0) {
+        const qty = measured.reduce((sum, item) => sum + (item.qty ?? 0), 0);
+        const name = measured.reduce((longest, item) => (item.name.length > longest.length ? item.name : longest), measured[0].name);
+        result.push({
+          id: createId(),
+          text: formatIngredient(qty, measured[0].unit, name),
+          warning: mismatch ? 'unit-mismatch' : null,
+        });
+      }
+      for (const item of missing) {
+        result.push({
+          id: createId(),
+          text: item.name,
+          warning: mismatch ? 'unit-mismatch' : 'missing-amount',
+        });
+      }
+    }
+  }
+  return result.sort((a, b) => a.text.localeCompare(b.text));
 }
 
 function formatQuantity(value: number): string {
